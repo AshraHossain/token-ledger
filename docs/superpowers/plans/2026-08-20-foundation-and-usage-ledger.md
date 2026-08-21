@@ -1480,7 +1480,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const result = streamText({
     model: nara(CHAT_MODEL),
-    messages: convertToModelMessages(body.messages),
+    messages: await convertToModelMessages(body.messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     onEnd: async ({ totalUsage }) => {
       const usage = resolveUsage(totalUsage);
