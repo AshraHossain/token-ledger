@@ -24,10 +24,10 @@ This is not a product seeking paying users. It optimizes for demonstrable correc
 
 | Concern | Choice | Rationale |
 |---|---|---|
-| Framework | Next.js 15 (App Router), TypeScript | One repo, one deploy, streaming-native |
-| Database | Postgres (Neon) + Drizzle ORM | Typed migrations; SQL remains readable |
-| Auth | Auth.js v5, GitHub OAuth only | Hand-rolled auth is a negative signal to reviewers |
-| LLM client | Vercel AI SDK + `@ai-sdk/openai-compatible` | Nara is OpenAI-shaped; no bespoke HTTP client |
+| Framework | Next.js 16 (App Router), TypeScript | One repo, one deploy, streaming-native |
+| Database | Postgres 16 — local for dev, Neon for deploy — + Drizzle ORM | Typed migrations; SQL remains readable. Local Postgres is already running on this machine, so dev needs no signup |
+| Auth | `next-auth@5` (beta). Dev-only credentials provider first, GitHub OAuth added at deploy | Hand-rolled auth is a negative signal to reviewers. Dev provider keeps phase one free of external account setup |
+| LLM client | Vercel AI SDK v7 + `@ai-sdk/openai-compatible` | Nara is OpenAI-shaped; no bespoke HTTP client |
 | Billing | Stripe Checkout + Customer Portal + Billing Meters | Portal covers card updates and cancellation for free |
 | Styling | Tailwind | Not the point of this build |
 | Hosting | Vercel | Cron jobs included; matches the framework |
@@ -109,8 +109,10 @@ Stripe delivers at least once. This table makes handlers exactly-once in effect.
 A `MODEL_RATES` constant maps model ID to input and output nano-dollars per token, seeded from Nara's published pricing:
 
 ```
-deepseek-v4-pro-free: input 400, output 1190
+deepseek-v4-pro-free: input 400, output 1190, cache 10
 ```
+
+The cache rate is recorded now but unused until the cached-token refinement described below lands.
 
 Rates live in code, not the database. They change rarely, and a code change gives us review and version history for free. When rates need to vary per customer, that becomes a table — not before.
 
@@ -128,13 +130,17 @@ For each `POST /api/chat`:
 1. **Authenticate.** No session, `401`.
 2. **Pre-flight quota check.** Sum `prompt_tokens + completion_tokens` from `usage_events` for the user's current billing period. If the user is over their allowance and on the Free plan, return `402 Payment Required` **before any call to Nara is made**. Pro users are never blocked; their overage meters instead.
 3. **Stream.** Call Nara through the AI SDK with an explicit `max_tokens` cap.
-4. **Record.** In `onFinish`, insert a `usage_event` using the request's `request_id`, with token counts taken from the provider's returned `usage` object. Compute `cost_nanos` from `MODEL_RATES`. Insert uses `ON CONFLICT (request_id) DO NOTHING`.
+4. **Record.** In the stream's `onEnd` callback, insert a `usage_event` using the request's `request_id`, with token counts taken from the provider-reported `totalUsage`. Compute `cost_nanos` from `MODEL_RATES`. Insert uses `ON CONFLICT (request_id) DO NOTHING`.
 5. **Sync.** A background job selects rows where `synced_at IS NULL`, posts each to the Stripe Billing Meter as a meter event with the Stripe idempotency key set to `request_id`, then stamps `stripe_meter_event_id` and `synced_at`.
 6. **Reconcile.** A daily cron sums local `usage_events` for the current period and compares against Stripe's meter event summary for the same window. Any difference is logged as drift with both figures and the offending period.
 
 ### Token counts come from the provider
 
-Token counts are read from `usage.prompt_tokens` and `usage.completion_tokens` in the provider response. They are never estimated with a local tokenizer. Local estimates diverge from what the provider would actually charge, and that divergence compounds silently across every request.
+Token counts are read from the AI SDK's `totalUsage.inputTokens` and `totalUsage.outputTokens`, which carry the provider's own reported figures. They are never estimated with a local tokenizer. Local estimates diverge from what the provider would actually charge, and that divergence compounds silently across every request.
+
+Both fields are typed `number | undefined` — a provider is free to omit usage entirely. When either is `undefined`, **no `usage_event` is written and an error is logged**. Billing a guessed number is worse than not billing at all, and a missing row is visible in reconciliation while a fabricated one is not.
+
+**Cached input tokens (deliberate simplification):** Nara prices cached input separately ($0.01/1M vs $0.40/1M for `deepseek-v4-pro-free`). Version one charges all input tokens at the full input rate, which over-bills a cache hit. The ceiling is known and the upgrade path is one branch: read `inputTokenDetails.noCacheTokens`, bill the remainder at `CACHE_RATE`. Deferred until conversations are long enough for caching to matter.
 
 ### Enforcement is pre-flight, by design
 
@@ -143,6 +149,7 @@ Quota is enforced before the stream starts, not during it. Once tokens are strea
 ### Failure behavior
 
 - **Nara call fails:** no `usage_event` is written. Nothing was consumed, nothing is billed.
+- **Provider omits usage:** no `usage_event` is written, error logged. Never bill an estimate.
 - **Stream succeeds, insert fails:** usage is lost in the user's favor. Logged as an error. Preferred over the alternative of billing for work we cannot prove happened.
 - **Insert succeeds, Stripe sync fails:** the row stays unsynced and is retried by the next sync pass. This is why `synced_at` is nullable rather than the row being written only on success.
 - **Duplicate delivery to Stripe:** prevented by the idempotency key; Stripe returns the original event.
