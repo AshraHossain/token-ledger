@@ -10,10 +10,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:test": "TEST_DB=1 drizzle-kit migrate --config=drizzle.test.config.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.34",
+    "@ai-sdk/react": "^3.0.266",
     "ai": "^7.0.73",
     "drizzle-orm": "^0.45.2",
     "next": "16.3.1",
