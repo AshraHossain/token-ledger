@@ -1,14 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { periodTokens, recordUsage } from '../../src/billing/usage';
+import { periodTokens, recordUsage, type RecordUsageInput } from '../../src/billing/usage';
 import { createUser, truncateAll } from '../helpers/db';
 
 const MODEL = 'deepseek-v4-pro-free';
 
-function event(userId: string, requestId: string, overrides = {}) {
+function event(
+  userId: string,
+  requestId: string,
+  overrides: Partial<RecordUsageInput> = {},
+): RecordUsageInput {
   return {
     userId,
     requestId,
-    model: MODEL as const,
+    model: MODEL,
     promptTokens: 100,
     completionTokens: 50,
     costNanos: 100 * 400 + 50 * 1190,
