@@ -8,6 +8,13 @@
       "when": 1787289188250,
       "tag": "0000_acoustic_dragon_lord",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787357621767,
+      "tag": "0001_parallel_steve_rogers",
+      "breakpoints": true
     }
   ]
 }
