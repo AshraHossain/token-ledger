@@ -1032,7 +1032,9 @@ vi.mock('../../src/billing/subscription', () => ({
 }));
 
 function fakeStripe(id = 'cus_new') {
-  const create = vi.fn(async () => ({ id }));
+  const create = vi.fn(
+    async (_params: { email: string }, _options: { idempotencyKey: string }) => ({ id }),
+  );
   return { client: { customers: { create } }, create };
 }
 
