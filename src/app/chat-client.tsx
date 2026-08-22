@@ -48,7 +48,14 @@ export function ChatClient({ initialUsage }: { initialUsage: Usage }) {
       </div>
 
       {chatError && (
-        <p className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">{chatError}</p>
+        <div className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
+          <p>{chatError}</p>
+          {atLimit && (
+            <a href="/upgrade" className="mt-1 inline-block font-medium underline">
+              Upgrade to Pro
+            </a>
+          )}
+        </div>
       )}
 
       <form
