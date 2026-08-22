@@ -118,6 +118,11 @@ import { config } from 'dotenv';
 
 config({ path: '.env.local' });
 
+// Tests truncate tables between cases. Point them at a dedicated database so
+// running the suite can never wipe the data you are developing against.
+process.env.DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? `${process.env.DATABASE_URL}_test`;
+
 export default defineConfig({
   test: {
     environment: 'node',
@@ -127,7 +132,14 @@ export default defineConfig({
 });
 ```
 
-`fileParallelism` is off because integration tests share one database and truncate tables between runs.
+Name the file `vitest.config.mts`. With a CommonJS `package.json`, a `.ts` config makes Vite warn about ESM-in-CJS.
+
+`fileParallelism` is off because integration tests share one database and truncate tables between runs. The suite runs against `ai_chat_saas_test`, created and migrated alongside the development database:
+
+```bash
+createdb ai_chat_saas_test
+npm run db:migrate:test
+```
 
 Add to `package.json` scripts:
 
@@ -861,16 +873,20 @@ export async function createUser(
 
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest';
-import { periodTokens, recordUsage } from '../../src/billing/usage';
+import { periodTokens, recordUsage, type RecordUsageInput } from '../../src/billing/usage';
 import { createUser, truncateAll } from '../helpers/db';
 
 const MODEL = 'deepseek-v4-pro-free';
 
-function event(userId: string, requestId: string, overrides = {}) {
+function event(
+  userId: string,
+  requestId: string,
+  overrides: Partial<RecordUsageInput> = {},
+): RecordUsageInput {
   return {
     userId,
     requestId,
-    model: MODEL as const,
+    model: MODEL,
     promptTokens: 100,
     completionTokens: 50,
     costNanos: 100 * 400 + 50 * 1190,
@@ -1476,7 +1492,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const result = streamText({
     model: nara(CHAT_MODEL),
-    messages: convertToModelMessages(body.messages),
+    messages: await convertToModelMessages(body.messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     onEnd: async ({ totalUsage }) => {
       const usage = resolveUsage(totalUsage);
@@ -1808,3 +1824,22 @@ Customer creation, Checkout, Customer Portal, webhook handling with `processed_w
 ## Deferred to Plan 3 (deploy)
 
 GitHub OAuth replacing the development credentials provider, Neon database, Vercel deployment and cron configuration.
+
+
+---
+
+## Deviations recorded during execution
+
+Kept here so the plan matches the code that exists.
+
+**Separate test database (Task 1).** The original plan pointed tests at the development database. The suite truncates tables, so running `npm test` destroyed the account being used in the browser and produced a sign-in redirect loop from a stale cookie. Tests now run against `ai_chat_saas_test` via an override in `vitest.config.mts`, with `drizzle.test.config.ts` and an `npm run db:migrate:test` script to migrate it.
+
+**`convertToModelMessages` is async (Task 8).** In AI SDK 7 it returns a promise and must be awaited.
+
+**Typed test helper (Task 6).** `model: MODEL as const` is invalid on a const reference, and spreading `overrides` widened `model` to `string`. The `event()` helper now declares `overrides: Partial<RecordUsageInput>` and returns `RecordUsageInput`.
+
+**Server/client split (Task 9).** The single client page called `setState` inside `useEffect` to load initial usage, which the React lint rules reject. `src/app/page.tsx` is now a server component that loads usage and redirects unauthenticated visitors; `src/app/chat-client.tsx` holds the interactive chat and refetches usage only from the completion handler. First paint shows the real number and no effect is needed.
+
+**Error formatting extracted (Task 9).** Quota errors surfaced as raw JSON. `describeError` in `src/lib/errors.ts` turns them into a sentence with the reset date, and has its own unit tests.
+
+**Dev server port.** Port 3000 was occupied on this machine, so `next dev` used 3001. Verification commands in this plan assume 3000; adjust to whatever the dev server reports.

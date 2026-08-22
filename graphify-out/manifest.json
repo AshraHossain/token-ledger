@@ -1,0 +1,382 @@
+{
+  "drizzle.config.ts": {
+    "mtime": 1787289187.4531775,
+    "ast_hash": "a7f22ab3bca56355fb4895264a51b35d",
+    "semantic_hash": ""
+  },
+  "drizzle.test.config.ts": {
+    "mtime": 1787341261.8588846,
+    "ast_hash": "a243465c8d32e380a9e6bb533a4bed50",
+    "semantic_hash": ""
+  },
+  "drizzle/0000_acoustic_dragon_lord.sql": {
+    "mtime": 1787289188.2516797,
+    "ast_hash": "f5e0d4e0f118701313cfcc2ca02c272a",
+    "semantic_hash": ""
+  },
+  "drizzle/0001_parallel_steve_rogers.sql": {
+    "mtime": 1787357621.768662,
+    "ast_hash": "7ade8cd6367b91b54f66889a0e9d447c",
+    "semantic_hash": ""
+  },
+  "drizzle/meta/0000_snapshot.json": {
+    "mtime": 1787289188.2502952,
+    "ast_hash": "bc2e27a932f8ae344f4be81c7b5698f3",
+    "semantic_hash": ""
+  },
+  "drizzle/meta/0001_snapshot.json": {
+    "mtime": 1787357621.7678654,
+    "ast_hash": "9ffe6b8253ee2c19c603ad9bb5301027",
+    "semantic_hash": ""
+  },
+  "drizzle/meta/_journal.json": {
+    "mtime": 1787357621.7684455,
+    "ast_hash": "9db4c24e3e0086a08d97f072fd1054d2",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1787357898.690982,
+    "ast_hash": "7f33bf79db788ce60c1bc9d38731634c",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1787289032.2098465,
+    "ast_hash": "9b77af189a21a7a64e4bd7a426f64176",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1787357292.6714137,
+    "ast_hash": "4803f4df79f279ecd28832ed20c19c3b",
+    "semantic_hash": ""
+  },
+  "postcss.config.mjs": {
+    "mtime": 1787289032.209851,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": ""
+  },
+  "src/app/api/auth/[...nextauth]/route.ts": {
+    "mtime": 1787291280.5849626,
+    "ast_hash": "7c9fcd8e5977ad558ef581a1470c1ab0",
+    "semantic_hash": ""
+  },
+  "src/app/api/chat/route.ts": {
+    "mtime": 1787340850.1036258,
+    "ast_hash": "a0796b3a70c0436ec9a10c6a4ff6bb13",
+    "semantic_hash": ""
+  },
+  "src/app/api/chat/usage-guard.ts": {
+    "mtime": 1787340829.6347225,
+    "ast_hash": "0631d418fdaf032206a490722d2c4487",
+    "semantic_hash": ""
+  },
+  "src/app/api/cron/auth.ts": {
+    "mtime": 1787357867.9913116,
+    "ast_hash": "4869f19c2c350e3c669bc3d3e62aef5a",
+    "semantic_hash": ""
+  },
+  "src/app/api/cron/route.ts": {
+    "mtime": 1787357867.9945223,
+    "ast_hash": "d4541263739d76bf67f871961b206258",
+    "semantic_hash": ""
+  },
+  "src/app/api/stripe/checkout/route.ts": {
+    "mtime": 1787357777.0138628,
+    "ast_hash": "96295db1229ba2e4005b4d4dbfd18583",
+    "semantic_hash": ""
+  },
+  "src/app/api/stripe/portal/route.ts": {
+    "mtime": 1787357777.015604,
+    "ast_hash": "a9356f2e3d48f9512395d2641636ee45",
+    "semantic_hash": ""
+  },
+  "src/app/api/stripe/webhook/route.ts": {
+    "mtime": 1787357739.0530028,
+    "ast_hash": "b208de22a07d0e3a51c6b9f60c14b978",
+    "semantic_hash": ""
+  },
+  "src/app/api/usage/route.ts": {
+    "mtime": 1787340873.1503158,
+    "ast_hash": "574d9e942897e783eed8b9b384ca4013",
+    "semantic_hash": ""
+  },
+  "src/app/chat-client.tsx": {
+    "mtime": 1787357881.7404044,
+    "ast_hash": "254437afc234e150fd38f990372b00a0",
+    "semantic_hash": ""
+  },
+  "src/app/layout.tsx": {
+    "mtime": 1787289032.2100484,
+    "ast_hash": "70f839ece80281c576701dc08f055685",
+    "semantic_hash": ""
+  },
+  "src/app/page.tsx": {
+    "mtime": 1787341216.7710638,
+    "ast_hash": "02e38fe0a99360b3ddc1eb9979362580",
+    "semantic_hash": ""
+  },
+  "src/app/signin/page.tsx": {
+    "mtime": 1787340873.1519608,
+    "ast_hash": "a2072f6afcf429ca09372578f3ad5aca",
+    "semantic_hash": ""
+  },
+  "src/app/upgrade/page.tsx": {
+    "mtime": 1787357881.722571,
+    "ast_hash": "b0e93ae65c9aff34dd2e102a27832497",
+    "semantic_hash": ""
+  },
+  "src/app/upgrade/upgrade-button.tsx": {
+    "mtime": 1787357881.7168424,
+    "ast_hash": "d27c322af36fa0cd36e0f0034951c95a",
+    "semantic_hash": ""
+  },
+  "src/auth.ts": {
+    "mtime": 1787291280.5820184,
+    "ast_hash": "566866441ff59f1c195abdfa944c2f93",
+    "semantic_hash": ""
+  },
+  "src/billing/customer.ts": {
+    "mtime": 1787357764.5246763,
+    "ast_hash": "7969d3477e32e0df71628ae84105255d",
+    "semantic_hash": ""
+  },
+  "src/billing/meter-sync.ts": {
+    "mtime": 1787357821.015432,
+    "ast_hash": "53c110c07f9807a7c0e0d8c770c5d9e9",
+    "semantic_hash": ""
+  },
+  "src/billing/period.ts": {
+    "mtime": 1787289250.207297,
+    "ast_hash": "d16e30852d4f25b20aac11075f6622aa",
+    "semantic_hash": ""
+  },
+  "src/billing/quota.ts": {
+    "mtime": 1787289374.3789568,
+    "ast_hash": "dd2286188b9e2826b59c45cf49330bf7",
+    "semantic_hash": ""
+  },
+  "src/billing/rates.ts": {
+    "mtime": 1787289220.7770534,
+    "ast_hash": "12f0d8769156c95ffc6e733404d8d2a4",
+    "semantic_hash": ""
+  },
+  "src/billing/reconcile.ts": {
+    "mtime": 1787357846.666353,
+    "ast_hash": "c3840f434ca5bac72753cfe149706b92",
+    "semantic_hash": ""
+  },
+  "src/billing/stripe.ts": {
+    "mtime": 1787357616.9192898,
+    "ast_hash": "567f564ec0276fb31a2166d4e2c3b8cd",
+    "semantic_hash": ""
+  },
+  "src/billing/subscription.ts": {
+    "mtime": 1787357690.2877934,
+    "ast_hash": "2e2fadc736b1460443b0815b005b1381",
+    "semantic_hash": ""
+  },
+  "src/billing/usage.ts": {
+    "mtime": 1787289406.690073,
+    "ast_hash": "d860934767350997627cf8810f3d5b8f",
+    "semantic_hash": ""
+  },
+  "src/billing/webhook-handlers.ts": {
+    "mtime": 1787357739.0513325,
+    "ast_hash": "54d1348713ebce5400c357abc6734cf3",
+    "semantic_hash": ""
+  },
+  "src/billing/webhook-log.ts": {
+    "mtime": 1787357662.1556492,
+    "ast_hash": "b4f97b5cc5708f4f90858ff1d7af5423",
+    "semantic_hash": ""
+  },
+  "src/db/index.ts": {
+    "mtime": 1787289151.129015,
+    "ast_hash": "1e70fdb78a82b72b82f9aead2e206792",
+    "semantic_hash": ""
+  },
+  "src/db/schema.ts": {
+    "mtime": 1787357616.9584877,
+    "ast_hash": "51569d7d9fca5a51787642c3db286f0d",
+    "semantic_hash": ""
+  },
+  "src/lib/errors.ts": {
+    "mtime": 1787341181.472658,
+    "ast_hash": "84d6940040dfc0a72a85a05906869c9c",
+    "semantic_hash": ""
+  },
+  "src/lib/nara.ts": {
+    "mtime": 1787340829.6365225,
+    "ast_hash": "191baeaffab4e8816cc41d51abd13f8a",
+    "semantic_hash": ""
+  },
+  "src/lib/user.ts": {
+    "mtime": 1787291268.6980917,
+    "ast_hash": "d9c6ab01966a2dca2bbfdc66503c1d19",
+    "semantic_hash": ""
+  },
+  "src/types/next-auth.d.ts": {
+    "mtime": 1787291280.587629,
+    "ast_hash": "8adb281cec3e2d61b078433846141b1b",
+    "semantic_hash": ""
+  },
+  "tests/helpers/db.ts": {
+    "mtime": 1787289394.047417,
+    "ast_hash": "3c854d2d83d5c4ccad58544befdc4730",
+    "semantic_hash": ""
+  },
+  "tests/helpers/stripe.ts": {
+    "mtime": 1787357702.4680426,
+    "ast_hash": "0df2dcb1628a9f69368075eed3839c0e",
+    "semantic_hash": ""
+  },
+  "tests/integration/db.test.ts": {
+    "mtime": 1787289151.130734,
+    "ast_hash": "5652a60307b0659dccb5b338f859bb48",
+    "semantic_hash": ""
+  },
+  "tests/integration/meter-sync.test.ts": {
+    "mtime": 1787357807.3225915,
+    "ast_hash": "efc88cfe4f1fee333af1c7c3b7bfd905",
+    "semantic_hash": ""
+  },
+  "tests/integration/reconcile.test.ts": {
+    "mtime": 1787357836.467245,
+    "ast_hash": "cf8fe1584f6e458752117c0842e74b1a",
+    "semantic_hash": ""
+  },
+  "tests/integration/schema.test.ts": {
+    "mtime": 1787289172.4441798,
+    "ast_hash": "c689303e39885e8ccf5eebfec3250c3c",
+    "semantic_hash": ""
+  },
+  "tests/integration/subscription.test.ts": {
+    "mtime": 1787357677.5450826,
+    "ast_hash": "1663b4d883092bd786f6e3e6b05d3bbc",
+    "semantic_hash": ""
+  },
+  "tests/integration/usage.test.ts": {
+    "mtime": 1787291311.8364232,
+    "ast_hash": "9aa6e8412e219460b1d8a26cf277d1a8",
+    "semantic_hash": ""
+  },
+  "tests/integration/user.test.ts": {
+    "mtime": 1787290351.5314603,
+    "ast_hash": "640cdb2071384cf1b8b5f87ad806c9fb",
+    "semantic_hash": ""
+  },
+  "tests/integration/webhook-log.test.ts": {
+    "mtime": 1787357653.9253464,
+    "ast_hash": "e52b6bc4ea57200d661953a2721a54ca",
+    "semantic_hash": ""
+  },
+  "tests/integration/webhook.test.ts": {
+    "mtime": 1787357719.900581,
+    "ast_hash": "b8a31a34f79aaa6ffafd7d5f08d67369",
+    "semantic_hash": ""
+  },
+  "tests/unit/chat-guard.test.ts": {
+    "mtime": 1787340819.4000154,
+    "ast_hash": "4b5bdc7282d71082f3f339956ba81f02",
+    "semantic_hash": ""
+  },
+  "tests/unit/cron-auth.test.ts": {
+    "mtime": 1787357855.8431761,
+    "ast_hash": "9fc2ac49ab56111fcd9469baa06681ba",
+    "semantic_hash": ""
+  },
+  "tests/unit/customer.test.ts": {
+    "mtime": 1787357788.161137,
+    "ast_hash": "45118008e3e0e8b2c407326eca5ea8cb",
+    "semantic_hash": ""
+  },
+  "tests/unit/errors.test.ts": {
+    "mtime": 1787341181.4938564,
+    "ast_hash": "652d2f587486e048394e5bfc6b5fd3a1",
+    "semantic_hash": ""
+  },
+  "tests/unit/period.test.ts": {
+    "mtime": 1787289238.2754397,
+    "ast_hash": "e2e91805a20808eb5d8c79dc6c300afe",
+    "semantic_hash": ""
+  },
+  "tests/unit/quota.test.ts": {
+    "mtime": 1787289364.5775518,
+    "ast_hash": "5fca8d92a67e7edfe2cc025af7bcc16d",
+    "semantic_hash": ""
+  },
+  "tests/unit/rates.test.ts": {
+    "mtime": 1787289207.9550667,
+    "ast_hash": "6ccae9d0fa973bc3669f097931f73c79",
+    "semantic_hash": ""
+  },
+  "tests/unit/stripe-config.test.ts": {
+    "mtime": 1787357601.65275,
+    "ast_hash": "644fd5efe13bd84eb16ff0f85d8995a0",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1787289032.2108138,
+    "ast_hash": "ee17fd1c97c735e9f3564e3f5251f125",
+    "semantic_hash": ""
+  },
+  "vitest.config.mts": {
+    "mtime": 1787341261.7185364,
+    "ast_hash": "58bd179dd60d5147975295d46d0deade",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1787289084.8692431,
+    "ast_hash": "01e8142356e15c3404e0d84c48187cd0",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1787289084.8693275,
+    "ast_hash": "5c27369b226fcf2be8a6cfe52224e767",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1787289032.2098866,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-08-20-foundation-and-usage-ledger.md": {
+    "mtime": 1787341377.8519702,
+    "ast_hash": "07b9980fb05803e4b1e8c246e147f9cf",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-08-21-stripe-metered-billing.md": {
+    "mtime": 1787357788.1614425,
+    "ast_hash": "2f8f81a4529362f3c15b21b5b2c2ac50",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-08-20-ai-chat-saas-design.md": {
+    "mtime": 1787288690.8050761,
+    "ast_hash": "e93369a7357f7ba41ec702c6f5ae3c13",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1787289032.2100902,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1787289032.210165,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1787289032.2102683,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1787289032.2101905,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1787289032.21021,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
+  }
+}
