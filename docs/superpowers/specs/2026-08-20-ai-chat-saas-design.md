@@ -44,7 +44,14 @@ Each of these is an additive schema or route change, not a rewrite. Multi-tenanc
 Six tables.
 
 ### `users`
-Managed by Auth.js adapter. Not hand-authored.
+```
+id         uuid pk
+email      text UNIQUE NOT NULL
+plan       text NOT NULL DEFAULT 'free'
+created_at timestamptz NOT NULL
+```
+
+No Auth.js database adapter. The credentials provider requires JWT sessions, which makes the adapter's `accounts`/`sessions`/`verification_tokens` tables dead weight, so the app owns this table directly. `created_at` is the billing period anchor. `plan` is authoritative — see below.
 
 ### `conversations`
 ```
@@ -89,13 +96,14 @@ The `UNIQUE` constraint on `request_id` is the idempotency mechanism. A retried 
 user_id                uuid pk fk -> users
 stripe_customer_id     text NOT NULL
 stripe_subscription_id text NULL
-plan                   text NOT NULL  -- 'free' | 'pro'
 status                 text NOT NULL  -- mirrors Stripe subscription status
 current_period_start   timestamptz NULL
 current_period_end     timestamptz NULL
 ```
 
 Free-plan users have a `stripe_customer_id` but no subscription. Their billing period is a calendar month anchored to account creation.
+
+**Plan lives on `users`, not here.** An earlier revision carried `plan` on both tables; two columns holding one fact drift, and drift in the billing path is the failure this project exists to make visible. The quota hot path reads `users.plan` on every request and should not join. Webhooks write both tables in one transaction, so the value cannot lag the subscription that justifies it.
 
 ### `processed_webhooks`
 ```
