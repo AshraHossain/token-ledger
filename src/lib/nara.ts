@@ -9,7 +9,7 @@ if (!apiKey) throw new Error('NARA_API_KEY is not set');
 
 export const nara = createOpenAICompatible({ name: 'nara', baseURL, apiKey });
 
-export const CHAT_MODEL: ModelId = 'deepseek-v4-pro-free';
+export const CHAT_MODEL: ModelId = 'qwen-3.8-max-free';
 
 /**
  * Upper bound on tokens generated per request. This is also the bound on

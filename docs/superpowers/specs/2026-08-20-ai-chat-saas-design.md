@@ -16,7 +16,8 @@ This is not a product seeking paying users. It optimizes for demonstrable correc
 
 ## Constraints
 
-- **LLM provider:** Nara Router, free tier, model `deepseek-v4-pro-free` (1M context, text-only, no vision).
+- **LLM provider:** Nara Router, free tier, base URL `https://router.bynara.id/v1`, model `qwen-3.8-max-free` (1M context).
+  - Originally specified `deepseek-v4-pro-free`. Nara's dashboard listed it, but the account's `/v1/models` endpoint no longer serves that id, so it was swapped for a free model that is actually available. Its rate entry is retained in `MODEL_RATES` so historical ledger rows stay priceable — a ledger you can no longer evaluate is not an audit trail.
 - **Cost of operation:** near zero. Nara's free tier bills nothing, but publishes per-model rates. We meter against those published rates, so the billing arithmetic is genuinely correct while actual spend stays at zero.
 - **Single developer, single repo, single deploy target.**
 
@@ -81,7 +82,7 @@ synced_at             timestamptz NULL
 
 The `UNIQUE` constraint on `request_id` is the idempotency mechanism. A retried request that reaches `onFinish` twice produces one row, not two.
 
-**Currency units:** costs are stored as integer **nano-dollars** (1e-9 USD), never floats. At `deepseek-v4-pro-free` rates, one input token costs 400 nanos and one output token 1190 nanos — exact integers. Micro-dollars would force fractional values and reintroduce rounding drift, which is precisely the class of bug this subsystem exists to demonstrate control over.
+**Currency units:** costs are stored as integer **nano-dollars** (1e-9 USD), never floats. At `qwen-3.8-max-free` rates, one input token costs 100 nanos and one output token 300 nanos — exact integers. Micro-dollars would force fractional values and reintroduce rounding drift, which is precisely the class of bug this subsystem exists to demonstrate control over.
 
 ### `subscriptions`
 ```
@@ -109,7 +110,8 @@ Stripe delivers at least once. This table makes handlers exactly-once in effect.
 A `MODEL_RATES` constant maps model ID to input and output nano-dollars per token, seeded from Nara's published pricing:
 
 ```
-deepseek-v4-pro-free: input 400, output 1190, cache 10
+qwen-3.8-max-free:    input 100, output  300, cache 10
+deepseek-v4-pro-free: input 400, output 1190, cache 10  (retired, kept for old rows)
 ```
 
 The cache rate is recorded now but unused until the cached-token refinement described below lands.
@@ -140,7 +142,7 @@ Token counts are read from the AI SDK's `totalUsage.inputTokens` and `totalUsage
 
 Both fields are typed `number | undefined` — a provider is free to omit usage entirely. When either is `undefined`, **no `usage_event` is written and an error is logged**. Billing a guessed number is worse than not billing at all, and a missing row is visible in reconciliation while a fabricated one is not.
 
-**Cached input tokens (deliberate simplification):** Nara prices cached input separately ($0.01/1M vs $0.40/1M for `deepseek-v4-pro-free`). Version one charges all input tokens at the full input rate, which over-bills a cache hit. The ceiling is known and the upgrade path is one branch: read `inputTokenDetails.noCacheTokens`, bill the remainder at `CACHE_RATE`. Deferred until conversations are long enough for caching to matter.
+**Cached input tokens (deliberate simplification):** Nara prices cached input separately ($0.01/1M vs $0.10/1M for `qwen-3.8-max-free`). Version one charges all input tokens at the full input rate, which over-bills a cache hit. The ceiling is known and the upgrade path is one branch: read `inputTokenDetails.noCacheTokens`, bill the remainder at `CACHE_RATE`. Deferred until conversations are long enough for caching to matter.
 
 ### Enforcement is pre-flight, by design
 

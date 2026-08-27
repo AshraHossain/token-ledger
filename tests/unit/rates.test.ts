@@ -49,3 +49,19 @@ describe('MODEL_RATES', () => {
     }
   });
 });
+
+describe('qwen-3.8-max-free', () => {
+  const MODEL = 'qwen-3.8-max-free';
+
+  it('charges one million input tokens at ten cents', () => {
+    expect(costNanos(MODEL, 1_000_000, 0)).toBe(100_000_000);
+  });
+
+  it('charges one million output tokens at thirty cents', () => {
+    expect(costNanos(MODEL, 0, 1_000_000)).toBe(300_000_000);
+  });
+
+  it('keeps the retired deepseek rate priceable for historical rows', () => {
+    expect(costNanos('deepseek-v4-pro-free', 1_000, 500)).toBe(1_000 * 400 + 500 * 1190);
+  });
+});

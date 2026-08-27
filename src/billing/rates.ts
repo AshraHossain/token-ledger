@@ -1,4 +1,4 @@
-export type ModelId = 'deepseek-v4-pro-free';
+export type ModelId = 'qwen-3.8-max-free' | 'deepseek-v4-pro-free';
 
 export interface Rate {
   /** Nano-dollars (1e-9 USD) per input token. */
@@ -17,6 +17,15 @@ export interface Rate {
  * a code change gives us review and version history at no cost.
  */
 export const MODEL_RATES: Record<ModelId, Rate> = {
+  // $0.10/1M in, $0.30/1M out, $0.01/1M cached.
+  'qwen-3.8-max-free': {
+    inputNanosPerToken: 100,
+    outputNanosPerToken: 300,
+    cacheNanosPerToken: 10,
+  },
+  // Retired: Nara stopped serving this id. The entry stays because
+  // usage_events rows recorded against it must remain priceable — a ledger
+  // you can no longer evaluate is not an audit trail.
   'deepseek-v4-pro-free': {
     inputNanosPerToken: 400,
     outputNanosPerToken: 1190,
