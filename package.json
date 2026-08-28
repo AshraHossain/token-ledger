@@ -1,5 +1,5 @@
 {
-  "name": "ai-chat-saas",
+  "name": "token-ledger",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -45,5 +45,6 @@
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,
     "unrs-resolver@1.12.2": true
-  }
+  },
+  "description": "Usage-based billing done correctly: append-only token ledger, idempotent Stripe meter sync, drift reconciliation."
 }
