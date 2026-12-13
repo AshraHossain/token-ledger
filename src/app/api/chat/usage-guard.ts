@@ -1,3 +1,27 @@
+import type { UIMessage } from 'ai';
+import { z } from 'zod';
+
+export const MAX_CHAT_MESSAGES = 200;
+
+const chatRequestSchema = z.object({
+  messages: z
+    .array(
+      z
+        .object({
+          role: z.enum(['system', 'user', 'assistant']),
+        })
+        .passthrough(),
+    )
+    .min(1)
+    .max(MAX_CHAT_MESSAGES),
+});
+
+/** Validates the untrusted chat payload before quota or provider work. */
+export function parseChatMessages(body: unknown): UIMessage[] | null {
+  const parsed = chatRequestSchema.safeParse(body);
+  return parsed.success ? (parsed.data.messages as unknown as UIMessage[]) : null;
+}
+
 export interface ReportedUsage {
   inputTokens: number | undefined;
   outputTokens: number | undefined;

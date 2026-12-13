@@ -1,4 +1,4 @@
-import { convertToModelMessages, streamText, type UIMessage } from 'ai';
+import { convertToModelMessages, streamText } from 'ai';
 import { auth } from '../../../auth';
 import { currentPeriod } from '../../../billing/period';
 import { isOverQuota, PLAN_LIMITS } from '../../../billing/quota';
@@ -6,7 +6,7 @@ import { costNanos } from '../../../billing/rates';
 import { periodTokens, recordUsage } from '../../../billing/usage';
 import { getUserById } from '../../../lib/user';
 import { CHAT_MODEL, MAX_OUTPUT_TOKENS, nara } from '../../../lib/nara';
-import { resolveUsage } from './usage-guard';
+import { parseChatMessages, resolveUsage } from './usage-guard';
 
 export async function POST(req: Request): Promise<Response> {
   const session = await auth();
@@ -17,6 +17,18 @@ export async function POST(req: Request): Promise<Response> {
   const user = await getUserById(session.user.id);
   if (!user) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return Response.json({ error: 'invalid_json' }, { status: 400 });
+  }
+
+  const messages = parseChatMessages(rawBody);
+  if (!messages) {
+    return Response.json({ error: 'invalid_request' }, { status: 400 });
   }
 
   // Pre-flight quota check. This runs before any provider call, so a user
@@ -36,12 +48,11 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  const body = (await req.json()) as { messages: UIMessage[] };
   const requestId = crypto.randomUUID();
 
   const result = streamText({
     model: nara(CHAT_MODEL),
-    messages: await convertToModelMessages(body.messages),
+    messages: await convertToModelMessages(messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     onEnd: async ({ totalUsage }) => {
       const usage = resolveUsage(totalUsage);

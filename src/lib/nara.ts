@@ -1,13 +1,23 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { ModelId } from '../billing/rates';
+import { requireEnv } from '../billing/stripe';
 
-const baseURL = process.env.NARA_BASE_URL;
-const apiKey = process.env.NARA_API_KEY;
+let provider: ReturnType<typeof createOpenAICompatible> | null = null;
 
-if (!baseURL) throw new Error('NARA_BASE_URL is not set');
-if (!apiKey) throw new Error('NARA_API_KEY is not set');
-
-export const nara = createOpenAICompatible({ name: 'nara', baseURL, apiKey });
+/**
+ * Lazily constructs the Nara OpenAI-compatible provider so builds and offline
+ * tests can import modules that reference `nara` without live credentials.
+ */
+export function nara(modelId: ModelId) {
+  if (!provider) {
+    provider = createOpenAICompatible({
+      name: 'nara',
+      baseURL: requireEnv('NARA_BASE_URL'),
+      apiKey: requireEnv('NARA_API_KEY'),
+    });
+  }
+  return provider(modelId);
+}
 
 export const CHAT_MODEL: ModelId = 'qwen-3.8-max-free';
 

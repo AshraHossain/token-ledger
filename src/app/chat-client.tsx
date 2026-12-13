@@ -2,7 +2,7 @@
 
 import { useChat } from '@ai-sdk/react';
 import { useState } from 'react';
-import { describeError } from '../lib/errors';
+import { describeError, isQuotaError } from '../lib/errors';
 
 export interface Usage {
   used: number;
@@ -14,6 +14,7 @@ export function ChatClient({ initialUsage }: { initialUsage: Usage }) {
   const [input, setInput] = useState('');
   const [usage, setUsage] = useState<Usage>(initialUsage);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
 
   async function refreshUsage() {
     const res = await fetch('/api/usage');
@@ -21,11 +22,20 @@ export function ChatClient({ initialUsage }: { initialUsage: Usage }) {
   }
 
   const { messages, sendMessage, status } = useChat({
-    onError: (error) => setChatError(describeError(error.message)),
-    onFinish: () => void refreshUsage(),
+    onError: (error) => {
+      const hitQuota = isQuotaError(error.message);
+      setQuotaBlocked(hitQuota);
+      setChatError(describeError(error.message));
+      if (hitQuota) void refreshUsage();
+    },
+    onFinish: () => {
+      setQuotaBlocked(false);
+      void refreshUsage();
+    },
   });
 
   const atLimit = usage.used >= usage.limit;
+  const showUpgrade = atLimit || quotaBlocked;
 
   return (
     <main className="mx-auto flex h-screen max-w-2xl flex-col gap-4 p-6">
@@ -50,7 +60,7 @@ export function ChatClient({ initialUsage }: { initialUsage: Usage }) {
       {chatError && (
         <div className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
           <p>{chatError}</p>
-          {atLimit && (
+          {showUpgrade && (
             <a href="/upgrade" className="mt-1 inline-block font-medium underline">
               Upgrade to Pro
             </a>

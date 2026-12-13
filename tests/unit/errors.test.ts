@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeError } from '../../src/lib/errors';
+import { describeError, isQuotaError } from '../../src/lib/errors';
 
 describe('describeError', () => {
   it('explains a quota error with the limit and reset date', () => {
@@ -31,5 +31,16 @@ describe('describeError', () => {
   it('falls back when a quota error is missing its period', () => {
     const raw = JSON.stringify({ error: 'quota_exceeded', limit: 100000 });
     expect(describeError(raw)).toBe(raw);
+  });
+});
+
+describe('isQuotaError', () => {
+  it('returns true for a quota_exceeded JSON payload', () => {
+    expect(isQuotaError(JSON.stringify({ error: 'quota_exceeded' }))).toBe(true);
+  });
+
+  it('returns false for other error codes or non-JSON text', () => {
+    expect(isQuotaError(JSON.stringify({ error: 'unauthorized' }))).toBe(false);
+    expect(isQuotaError('network error')).toBe(false);
   });
 });

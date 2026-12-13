@@ -5,6 +5,14 @@ export interface QuotaErrorBody {
   periodEnd?: string;
 }
 
+export function isQuotaError(raw: string): boolean {
+  try {
+    return (JSON.parse(raw) as QuotaErrorBody).error === 'quota_exceeded';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Turns an API error body into something a person can act on.
  *

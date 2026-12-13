@@ -10,15 +10,20 @@ export function UpgradeButton() {
     setPending(true);
     setError(null);
 
-    const res = await fetch('/api/stripe/checkout', { method: 'POST' });
-    if (!res.ok) {
+    try {
+      const res = await fetch('/api/stripe/checkout', { method: 'POST' });
+      if (!res.ok) {
+        setError('Could not start checkout. Try again in a moment.');
+        setPending(false);
+        return;
+      }
+
+      const { url } = (await res.json()) as { url: string };
+      window.location.href = url;
+    } catch {
       setError('Could not start checkout. Try again in a moment.');
       setPending(false);
-      return;
     }
-
-    const { url } = (await res.json()) as { url: string };
-    window.location.href = url;
   }
 
   return (
