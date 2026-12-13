@@ -43,19 +43,79 @@ The last one is the point of the whole exercise. Reconciliation **reports and do
 
 ## Architecture
 
+### Layered System Architecture
+
+```mermaid
+flowchart LR
+  subgraph Edge["Edge Guardrails & Auth"]
+    Headers["next.config.ts Security Headers"]
+    Auth["Auth.js (GitHub OAuth / Dev-Only)"]
+    CronAuth["Cron Bearer (timingSafeEqual)"]
+    WebhookSig["Stripe Raw-Body Signature Verify"]
+  end
+
+  subgraph Routers["Thin HTTP Routers (src/app/api)"]
+    ChatAPI["POST /api/chat (Zod + Role Guard)"]
+    UsageAPI["GET /api/usage"]
+    CheckoutAPI["POST /api/stripe/checkout & /portal"]
+    WebhookAPI["POST /api/stripe/webhook"]
+    CronAPI["GET /api/cron"]
+  end
+
+  subgraph Core["Deterministic Pure Core (src/billing)"]
+    Quota["Pre-Flight Quota & Period Math"]
+    Rates["Exact Nano-Dollar Rates"]
+    MeterSync["Ordered Idempotent Meter Sync"]
+    Reconcile["Report-Only Drift Reconciler"]
+  end
+
+  subgraph Adapters["Isolated Lazy Service Adapters"]
+    DB["Lazy Drizzle / Postgres (src/db)"]
+    Nara["Lazy Nara OpenAI-Compatible Client"]
+    StripeSDK["Lazy Stripe SDK (Live / Offline Stubs)"]
+  end
+
+  Headers --> ChatAPI & UsageAPI & CheckoutAPI & WebhookAPI & CronAPI
+  Auth --> ChatAPI & UsageAPI & CheckoutAPI
+  CronAuth --> CronAPI
+  WebhookSig --> WebhookAPI
+
+  ChatAPI --> Quota --> DB
+  ChatAPI --> Nara
+  ChatAPI --> Rates --> DB
+  UsageAPI --> Quota
+  CheckoutAPI --> StripeSDK
+  WebhookAPI --> DB
+  CronAPI --> MeterSync & Reconcile --> StripeSDK
+  MeterSync & Reconcile --> DB
 ```
-POST /api/chat
-  ├─ auth
-  ├─ pre-flight quota check ──── over limit? 402, no provider call
-  ├─ stream from provider (OpenAI-compatible gateway)
-  └─ onEnd: append usage_event  (idempotent on request_id)
 
-GET /api/cron  (daily)
-  ├─ meter sync:    unsynced rows ──► Stripe Billing Meter
-  └─ reconciliation: local totals vs Stripe meter summaries ──► drift report
+### End-to-End Request & Billing Sequence
 
-POST /api/stripe/webhook
-  └─ verify signature on raw body ──► dedupe claim ──► apply state (one transaction)
+```mermaid
+sequenceDiagram
+  participant Client
+  participant Chat as POST /api/chat
+  participant DB as Postgres Ledger
+  participant LLM as Nara Provider
+  participant Cron as GET /api/cron
+  participant Stripe as Stripe Billing
+
+  Client->>Chat: POST messages (user/assistant)
+  Chat->>DB: Check periodTokens vs PLAN_LIMITS
+  alt Free user over 100k tokens
+    Chat-->>Client: 402 quota_exceeded (no LLM call)
+  else Within quota or Pro
+    Chat->>LLM: streamText (MAX_OUTPUT_TOKENS, abortSignal timeout)
+    LLM-->>Client: Streamed UI response
+    LLM-->>Chat: onEnd(totalUsage)
+    Chat->>DB: INSERT usage_events ON CONFLICT (request_id) DO NOTHING
+  end
+  Cron->>DB: Select unsynced rows (linked customers first)
+  Cron->>Stripe: billing.meterEvents.create (idempotencyKey: meter:request_id)
+  Stripe-->>Cron: Confirmed meterEventId
+  Cron->>DB: Stamp synced_at & stripe_meter_event_id
+  Cron->>Stripe: listEventSummaries vs local periodTokens (log drift only)
 ```
 
 `usage_events` is append-only. The only permitted update stamps `synced_at` and `stripe_meter_event_id`.
@@ -66,7 +126,7 @@ Next.js 16 (App Router) · TypeScript · Postgres + Drizzle · Auth.js · Vercel
 
 ## Running locally
 
-Requires Postgres and Node 20+.
+Requires Postgres and Node 24+.
 
 ```bash
 npm install

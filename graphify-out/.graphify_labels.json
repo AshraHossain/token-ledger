@@ -18,7 +18,7 @@
   "16": "eslint.config.mjs",
   "17": "Task Plan: Repository Standardization & Refactoring (`token-ledger`)",
   "18": "postcss.config.mjs",
-  "19": "scripts",
+  "19": "next.config.ts",
   "20": "vercel.json",
   "22": "{ GET, POST }"
 }
