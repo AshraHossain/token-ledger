@@ -40,6 +40,40 @@ Standardize `token-ledger` (`ai-chat-saas`) for Google Antigravity (`agy`) with 
 - [x] Update `graphify` knowledge graph (if `graphify` CLI is available locally) or record status honestly.
 - [x] Check `git status`, `git diff --stat`, symlink integrity, and confirm zero secrets or stray temporary files.
 
+## Antigravity Migration Pass 2: Audit Findings & Follow-up Refactoring
+
+### Phase 1: Workspace Normalization (Pass 2)
+- [x] Confirm zero legacy `.claude/`, `.mcp.json`, or `.gemini/` directories and verify relative symlinks (`GEMINI.md -> AGENTS.md`, `CLAUDE.md -> AGENTS.md`).
+- [x] Create real `.agents/skills/` and `.agents/agents/` directories (`.gitkeep`, no directory symlinks).
+- [x] Sync `AGENTS.md` with global `~/.agents/AGENTS.md` standards (`typecheck`, timeout/abortSignal bounds, lazy `db`, `.agents/` real directories, release gates) under 12,000 chars.
+
+### Phase 2: Read-Only Codebase Audit (Remaining Gaps)
+
+#### Critical
+- **C5 — System-role prompt injection & unguarded message conversion in `POST /api/chat` (`src/app/api/chat/usage-guard.ts:11`, `src/app/api/chat/route.ts:55`):** `chatRequestSchema` accepts client-supplied `role: 'system'` (prompt-injection vector), and malformed `parts` pass `.passthrough()` only to throw unhandled `500` inside `convertToModelMessages`.
+- **C6 — Missing timeout / abort signal on LLM stream (`src/lib/nara.ts`, `src/app/api/chat/route.ts:53-57`):** `streamText` has no `abortSignal` (`req.signal` + `CHAT_TIMEOUT_MS`), allowing hung upstream requests or disconnected clients to hold resources indefinitely.
+
+#### High
+- **H5 — Eager module-level `DATABASE_URL` throw (`src/db/index.ts:5-12`):** Importing `src/db/index.ts` throws when `DATABASE_URL` is unset, breaking clean offline builds (`next build` without `.env.local`) and unit test isolation; make `db` lazy via Proxy to match `stripe()` and `nara()`.
+- **H6 — Missing `STRIPE_WEBHOOK_SECRET` returns `400` instead of `500` (`src/app/api/stripe/webhook/route.ts:16-25`):** `requireEnv('STRIPE_WEBHOOK_SECRET')` runs inside the signature `try/catch`, returning `400 invalid_signature` on server misconfiguration and causing Stripe to stop retrying valid webhooks.
+- **H7 — Unordered, starvation-prone meter sync batch query (`src/billing/meter-sync.ts:43-55`):** `syncMeterEvents` queries unsynced rows with `leftJoin` + `.limit(limit)` and no `orderBy`; >`limit` unsynced free-user rows (whose `synced_at` stays `NULL`) can starve paying Pro customers from syncing to Stripe.
+
+#### Medium / Low
+- **M2 — Unhandled promise rejection in `ChatClient.refreshUsage()` (`src/app/chat-client.tsx:19-22`):** `void refreshUsage()` lacks `try/catch` for transient network errors.
+- **M3 — Config, documentation & graph hygiene (`vitest.config.mts`, `drizzle.test.config.ts`, `.env.example`, `README.md`, `graphify-out/`):** Guard undefined `DATABASE_URL` in test configs; align `.env.example` (`token_ledger`, `https://router.bynara.id/v1`); add Dual Mermaid architecture diagrams (`flowchart LR` + `sequenceDiagram`) and Node 24 note to `README.md`; refresh `graphify-out/GRAPH_REPORT.md`.
+
+### Phase 3: File-by-File TDD Checklist (Pass 2)
+- [x] **P2-1 (C5 + C6):** Reject `role: 'system'` in `src/app/api/chat/usage-guard.ts`, catch `convertToModelMessages` errors as `400`, export `CHAT_TIMEOUT_MS` from `src/lib/nara.ts`, and pass `abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)])` in `src/app/api/chat/route.ts` (TDD via `tests/unit/chat-guard.test.ts`, `tests/unit/nara.test.ts`, `tests/unit/chat-route.test.ts`).
+- [x] **P2-2 (H5):** Make `src/db/index.ts` lazy via Proxy so module import succeeds without `DATABASE_URL` and throws `DATABASE_URL is not set` only on first DB call (TDD via `tests/unit/db-lazy.test.ts` + full Postgres integration suite).
+- [x] **P2-3 (H6):** Separate webhook env loading from signature verification in `src/app/api/stripe/webhook/route.ts` so missing config returns `500 webhook_misconfigured` (TDD via `tests/integration/webhook.test.ts`).
+- [x] **P2-4 (H7):** Order `syncMeterEvents` query in `src/billing/meter-sync.ts` so linked Stripe customers come before unlinked free rows, oldest first (TDD via `tests/integration/meter-sync.test.ts`).
+- [x] **P2-5 (M2 + M3):** Guard `refreshUsage` in `src/app/chat-client.tsx`, harden `vitest.config.mts` & `drizzle.test.config.ts`, align `.env.example`, and add Dual Mermaid diagrams (`flowchart LR` + `sequenceDiagram`) + Node 24 note to `README.md`.
+
+### Phase 4: Verification & Cleanup (Pass 2)
+- [x] Verify `.agents/skills/` and `.agents/agents/` structure, symlinks, and zero `.claude/` leftovers or secrets.
+- [x] Run full offline gate (`npm run check`, `npx eslint src tests --max-warnings=0`, and clean-env `DATABASE_URL="" npm run build` check) + refresh `graphify-out/`.
+- [x] Inspect `git status` and `git diff --stat`.
+
 ## Decisions
 - **Preserve all billing invariants:** No changes to `usage_events` append-only contract, integer nano-dollar math, pre-flight quota semantics, or report-only reconciliation.
 - **No CSP added yet:** Preserves the documented deliberate decision in `README.md` and `docs/superpowers/plans/2026-08-21-deployment.md`.
