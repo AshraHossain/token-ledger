@@ -27,3 +27,6 @@ export const CHAT_MODEL: ModelId = 'qwen-3.8-max-free';
  * enforcement happens before the stream rather than during it.
  */
 export const MAX_OUTPUT_TOKENS = 2_048;
+
+/** Upper bound on upstream LLM streaming duration per request. */
+export const CHAT_TIMEOUT_MS = 60_000;

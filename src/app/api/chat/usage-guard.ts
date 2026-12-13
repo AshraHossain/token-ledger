@@ -8,7 +8,8 @@ const chatRequestSchema = z.object({
     .array(
       z
         .object({
-          role: z.enum(['system', 'user', 'assistant']),
+          // Reject client-supplied system roles to prevent prompt injection.
+          role: z.enum(['user', 'assistant']),
         })
         .passthrough(),
     )

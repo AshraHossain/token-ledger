@@ -12,13 +12,19 @@ export async function POST(req: Request): Promise<Response> {
   // text and never parsed before the signature is proven valid.
   const raw = await req.text();
 
+  let webhookSecret: string;
+  let client: Stripe;
+  try {
+    webhookSecret = requireEnv('STRIPE_WEBHOOK_SECRET');
+    client = stripe();
+  } catch (error) {
+    console.error('[stripe] webhook configuration error', error);
+    return Response.json({ error: 'webhook_misconfigured' }, { status: 500 });
+  }
+
   let event: Stripe.Event;
   try {
-    event = await stripe().webhooks.constructEventAsync(
-      raw,
-      signature,
-      requireEnv('STRIPE_WEBHOOK_SECRET'),
-    );
+    event = await client.webhooks.constructEventAsync(raw, signature, webhookSecret);
   } catch (error) {
     console.error('[stripe] signature verification failed', error);
     return Response.json({ error: 'invalid_signature' }, { status: 400 });

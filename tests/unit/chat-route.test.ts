@@ -19,6 +19,7 @@ vi.mock('../../src/billing/usage', () => ({
 vi.mock('../../src/lib/nara', () => ({
   CHAT_MODEL: 'qwen-3.8-max-free',
   MAX_OUTPUT_TOKENS: 2_048,
+  CHAT_TIMEOUT_MS: 60_000,
   nara: mocks.nara,
 }));
 vi.mock('ai', () => ({
@@ -85,7 +86,17 @@ describe('POST /api/chat', () => {
     expect(mocks.streamText).not.toHaveBeenCalled();
   });
 
-  it('streams and records exact usage on completion', async () => {
+  it('returns 400 when convertToModelMessages rejects malformed message parts', async () => {
+    mocks.convertToModelMessages.mockRejectedValueOnce(new Error('invalid parts'));
+    const res = await POST(
+      chatRequest(JSON.stringify({ messages: [{ id: '1', role: 'user', parts: 'bad' }] })),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid_request' });
+    expect(mocks.streamText).not.toHaveBeenCalled();
+  });
+
+  it('streams with an abort signal and records exact usage on completion', async () => {
     const res = await POST(
       chatRequest(
         JSON.stringify({
@@ -96,7 +107,8 @@ describe('POST /api/chat', () => {
     expect(res.status).toBe(200);
     expect(mocks.streamText).toHaveBeenCalledOnce();
 
-    const [{ onEnd }] = mocks.streamText.mock.calls[0];
+    const [{ onEnd, abortSignal }] = mocks.streamText.mock.calls[0];
+    expect(abortSignal).toBeInstanceOf(AbortSignal);
     await onEnd({ totalUsage: { inputTokens: 100, outputTokens: 50 } });
     expect(mocks.recordUsage).toHaveBeenCalledWith(
       expect.objectContaining({

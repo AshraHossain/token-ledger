@@ -5,7 +5,7 @@ import { isOverQuota, PLAN_LIMITS } from '../../../billing/quota';
 import { costNanos } from '../../../billing/rates';
 import { periodTokens, recordUsage } from '../../../billing/usage';
 import { getUserById } from '../../../lib/user';
-import { CHAT_MODEL, MAX_OUTPUT_TOKENS, nara } from '../../../lib/nara';
+import { CHAT_MODEL, CHAT_TIMEOUT_MS, MAX_OUTPUT_TOKENS, nara } from '../../../lib/nara';
 import { parseChatMessages, resolveUsage } from './usage-guard';
 
 export async function POST(req: Request): Promise<Response> {
@@ -48,12 +48,20 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
+  let modelMessages: Awaited<ReturnType<typeof convertToModelMessages>>;
+  try {
+    modelMessages = await convertToModelMessages(messages);
+  } catch {
+    return Response.json({ error: 'invalid_request' }, { status: 400 });
+  }
+
   const requestId = crypto.randomUUID();
 
   const result = streamText({
     model: nara(CHAT_MODEL),
-    messages: await convertToModelMessages(messages),
+    messages: modelMessages,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)]),
     onEnd: async ({ totalUsage }) => {
       const usage = resolveUsage(totalUsage);
       if (!usage) {

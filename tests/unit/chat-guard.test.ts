@@ -51,8 +51,9 @@ describe('parseChatMessages', () => {
     expect(parseChatMessages({ messages: 'hello' })).toBeNull();
   });
 
-  it('rejects messages with an invalid role', () => {
+  it('rejects messages with an invalid or client-supplied system role', () => {
     expect(parseChatMessages({ messages: [{ id: 'm1', role: 'admin', parts: [] }] })).toBeNull();
+    expect(parseChatMessages({ messages: [{ id: 'm1', role: 'system', parts: [] }] })).toBeNull();
   });
 
   it('rejects payloads exceeding MAX_CHAT_MESSAGES', () => {

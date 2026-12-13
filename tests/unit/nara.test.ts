@@ -22,6 +22,7 @@ describe('nara provider', () => {
     const mod = await import('../../src/lib/nara');
     expect(mod.CHAT_MODEL).toBe('qwen-3.8-max-free');
     expect(mod.MAX_OUTPUT_TOKENS).toBe(2_048);
+    expect(mod.CHAT_TIMEOUT_MS).toBeGreaterThan(0);
   });
 
   it('throws a named error when invoked without NARA_BASE_URL', async () => {

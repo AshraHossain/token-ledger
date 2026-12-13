@@ -17,8 +17,12 @@ export function ChatClient({ initialUsage }: { initialUsage: Usage }) {
   const [quotaBlocked, setQuotaBlocked] = useState(false);
 
   async function refreshUsage() {
-    const res = await fetch('/api/usage');
-    if (res.ok) setUsage((await res.json()) as Usage);
+    try {
+      const res = await fetch('/api/usage');
+      if (res.ok) setUsage((await res.json()) as Usage);
+    } catch {
+      // Usage display stays at its last known value until the next turn.
+    }
   }
 
   const { messages, sendMessage, status } = useChat({

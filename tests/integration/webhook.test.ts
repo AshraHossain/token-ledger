@@ -89,6 +89,19 @@ describe('POST /api/stripe/webhook', () => {
     expect(await planOf(userId)).toBe('pro');
   });
 
+  it('returns 500 when STRIPE_WEBHOOK_SECRET is missing so Stripe retries', async () => {
+    const previous = process.env.STRIPE_WEBHOOK_SECRET;
+    delete process.env.STRIPE_WEBHOOK_SECRET;
+    try {
+      const res = await post(signedWebhookRequest(subscriptionEvent('customer.subscription.updated')));
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'webhook_misconfigured' });
+      expect(await planOf(userId)).toBe('free');
+    } finally {
+      process.env.STRIPE_WEBHOOK_SECRET = previous;
+    }
+  });
+
   it('acknowledges an event type it does not handle', async () => {
     const res = await post(signedWebhookRequest(subscriptionEvent('invoice.upcoming')));
     expect(res.status).toBe(200);

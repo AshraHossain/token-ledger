@@ -1,4 +1,4 @@
-import { eq, isNull } from 'drizzle-orm';
+import { asc, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { subscriptions, usageEvents } from '../db/schema';
 import { BILLING } from './stripe';
@@ -52,6 +52,7 @@ export async function syncMeterEvents(
     .from(usageEvents)
     .leftJoin(subscriptions, eq(subscriptions.userId, usageEvents.userId))
     .where(isNull(usageEvents.syncedAt))
+    .orderBy(sql`${subscriptions.stripeCustomerId} is null`, asc(usageEvents.createdAt))
     .limit(limit);
 
   const result: SyncResult = { synced: 0, skipped: 0, failed: 0 };

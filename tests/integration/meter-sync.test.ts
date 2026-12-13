@@ -108,4 +108,47 @@ describe('syncMeterEvents', () => {
       .where(and(eq(usageEvents.requestId, 'req-orphan'), isNull(usageEvents.syncedAt)));
     expect(orphanRow).toBeDefined();
   });
+
+  it('prioritizes linked customers ahead of unlinked free rows so small batch limits never starve billing', async () => {
+    await truncateAll();
+    const freeUserId = await createUser('free@example.com');
+    await recordUsage({
+      userId: freeUserId,
+      requestId: 'req-free-1',
+      model: MODEL,
+      promptTokens: 10,
+      completionTokens: 10,
+      costNanos: 10 * 400 + 10 * 1190,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+    });
+    await recordUsage({
+      userId: freeUserId,
+      requestId: 'req-free-2',
+      model: MODEL,
+      promptTokens: 10,
+      completionTokens: 10,
+      costNanos: 10 * 400 + 10 * 1190,
+      createdAt: new Date('2026-01-01T00:01:00Z'),
+    });
+
+    const proUserId = await createUser('pro@example.com');
+    await linkCustomer(proUserId, 'cus_pro');
+    await recordUsage({
+      userId: proUserId,
+      requestId: 'req-pro-1',
+      model: MODEL,
+      promptTokens: 50,
+      completionTokens: 25,
+      costNanos: 50 * 400 + 25 * 1190,
+      createdAt: new Date('2026-01-01T00:02:00Z'),
+    });
+
+    const { client, create } = meterClient();
+    const result = await syncMeterEvents(client as never, 1);
+
+    expect(result.synced).toBe(1);
+    expect(result.skipped).toBe(0);
+    expect(create).toHaveBeenCalledOnce();
+    expect(create.mock.calls[0][1]).toMatchObject({ idempotencyKey: 'meter:req-pro-1' });
+  });
 });
